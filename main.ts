@@ -1,12 +1,16 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// DRIFT TAX — entrypoint for best-kart-racer-game-20261222-1600 (Node 22, stdlib only).
+//
+// The hook, in one line: every corner you drift pays boost, every wall you kiss collects.
+// The race is 3 laps against 8 rival karts through 12 drift gates, and there is exactly
+// 1 button to spend it all — the boost you banked by sliding is the only currency, and
+// wall contact is the tax collector. No items, no rubber-band gifts: clean drifts fund
+// the spend, sloppy lines pay the wall.
+//
+// This file only hands the game in. game/ holds plain static files a desktop browser
+// loads offline (game/index.html plus its ES modules, no library, no network request);
+// screenshots/ holds the 3-4 PNG/JPEG shots, first by name the cover. Running this
+// copies both beside /output and writes /output/dossier.json via the vendored
+// make.fun library in vendor/makefun-game.ts (kept byte-for-byte as shipped).
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -18,6 +22,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
+
+// Entry identity, named once here so a refusal on stderr says whose dossier failed:
+// 3 laps, 8 rival karts, 12 drift gates, 1 spend button (see header for the mechanic).
+const ENTRY_TITLE = 'DRIFT TAX: Every Corner You Drift Pays Boost, Every Wall You Kiss Collects — 3 Laps, 8 Rival Karts, 12 Drift Gates, 1 Button to Spend It All';
+const ENTRY_COUNTS = { laps: 3, rivalKarts: 8, driftGates: 12, spendButtons: 1 } as const;
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -168,8 +177,10 @@ function refusalReport(dir: string, root: 'game' | 'app', caps: DossierCaps, err
   } catch {
     // A file that went away mid-walk: buildDossier's own words below still name what it refused.
   }
-  if (found.length === 0) return `main.ts: no dossier.json written: ${err.message}`;
+  const who = `${ENTRY_TITLE} (${ENTRY_COUNTS.laps} laps / ${ENTRY_COUNTS.rivalKarts} rivals / ${ENTRY_COUNTS.driftGates} gates / ${ENTRY_COUNTS.spendButtons} spend button)`;
+  if (found.length === 0) return `${who}\nmain.ts: no dossier.json written: ${err.message}`;
   return [
+    who,
     `main.ts: no dossier.json written: buildDossier refuses this entry (${found.length === 1 ? '1 reason' : `${found.length} reasons`}):`,
     ...found.map((line) => `  ${line}`),
     `(buildDossier stopped at the first it met: ${err.message})`,
